@@ -79,7 +79,13 @@ def svg(programs):
             cls = "pc-win" if round(v) > 0 else "pc-loss" if round(v) < 0 else "pc-level"
             neg = " pc-neg" if v < 0 else ""
             out.append(f'<rect class="pc-bar {cls}{neg}" x="{left:.1f}" y="{y}" width="{w:.1f}" height="{BAR_H}" rx="3"/>')
-            if v >= 0:
+            if v > HI:
+                # Off the scale: the bar stops at the panel's edge with a break mark, and its value goes inside it.
+                xk = xb - 30
+                for dx in (0, 5):
+                    out.append(f'<line class="pc-break" x1="{xk + dx - 3:.1f}" y1="{y + BAR_H + 1}" x2="{xk + dx + 3:.1f}" y2="{y - 1}"/>')
+                out.append(f'<text class="pc-value pc-value-in" x="{xk - 6:.1f}" y="{y + BAR_H - 2}" text-anchor="end">{signed(v)}</text>')
+            elif v >= 0:
                 out.append(f'<text class="pc-value" x="{xb + 6:.1f}" y="{y + BAR_H - 2}">{signed(v)}</text>')
             else:
                 out.append(f'<text class="pc-value" x="{xb - 6:.1f}" y="{y + BAR_H - 2}" text-anchor="end">{signed(v)}</text>')

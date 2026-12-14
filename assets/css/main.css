@@ -665,15 +665,17 @@ tr.group th span {
 .programs-chart .pc-win { fill: var(--pc-win); }
 .programs-chart .pc-loss { fill: var(--pc-loss); }
 .programs-chart .pc-level { fill: var(--color-muted); }
+.programs-chart .pc-value-in { fill: #ffffff; font-weight: 600; }
+.programs-chart .pc-break { stroke: var(--color-surface); stroke-width: 2.5; }
 .programs-chart .pc-bar { transform-box: fill-box; transform-origin: left center; }
 .programs-chart .pc-bar.pc-neg { transform-origin: right center; }
 /* assets/js/programs-chart.js adds .will-animate, then .in-view when the chart scrolls in; without script the bars just show. */
 .programs-chart.will-animate .pc-bar { transform: scaleX(0); }
-.programs-chart.will-animate .pc-value { opacity: 0; }
+.programs-chart.will-animate .pc-value, .programs-chart.will-animate .pc-break { opacity: 0; }
 .programs-chart.in-view .pc-bar { transform: scaleX(1); transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms); }
-.programs-chart.in-view .pc-value { opacity: 1; transition: opacity 0.4s ease calc(var(--d, 0ms) + 0.5s); }
+.programs-chart.in-view .pc-value, .programs-chart.in-view .pc-break { opacity: 1; transition: opacity 0.4s ease calc(var(--d, 0ms) + 0.5s); }
 .programs-table { margin: 0.5rem 0 1rem; }
 .programs-table summary { cursor: pointer; color: var(--color-muted); }
 @media (prefers-reduced-motion: reduce) {
-  .programs-chart.will-animate .pc-bar, .programs-chart.will-animate .pc-value { transform: none; opacity: 1; transition: none; }
+  .programs-chart.will-animate .pc-bar, .programs-chart.will-animate .pc-value, .programs-chart.will-animate .pc-break { transform: none; opacity: 1; transition: none; }
 }
