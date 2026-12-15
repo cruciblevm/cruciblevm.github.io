@@ -194,23 +194,23 @@ mx native-image -O3 -cp app.jar -o app-recording \
 
 		<section class="section" aria-labelledby="compare-title">
 			<h2 class="section-title" id="compare-title">How it compares</h2>
-			<p class="section-note">Profile-guided binary from each compiler, Oracle GraalVM 25.0.4 against CrucibleVM on GraalVM Community Edition 25.4.4.1.1, same machine, <code>-O3</code>, every binary checked for identical output; without a profile, both at <code>-O3</code>, which CrucibleVM builds by default since 0.5.0 and Oracle GraalVM when asked. Renaissance, Quarkus and Spring Boot measured on 0.8.0, 2026-12-13, the twenty-one programs 2026-12-14; PetClinic and the samples on 0.5.0's, 2026-11-14 to 17. Every workload is listed, including the ones where CrucibleVM loses. <a href="#tested-title">What it was measured on</a> is below; one machine is one machine, so please run your own.</p>
+			<p class="section-note">Profile-guided binary from each compiler, Oracle GraalVM 25.6.5.1, the newest release (2026-11-24), against CrucibleVM 0.8.0 on GraalVM Community Edition 25.4.4.1.1, same machine, <code>-O3</code>, every binary checked for identical output; without a profile, both at <code>-O3</code>, which CrucibleVM builds by default since 0.5.0 and Oracle GraalVM when asked. Renaissance, Quarkus, Spring Boot and the twenty-one programs measured on 0.8.0 against Oracle GraalVM 25.6.5.1 on 2026-12-14 and 15; PetClinic and the samples on 0.5.0's against Oracle GraalVM 25.0.4, 2026-11-14 to 17. Oracle's 25.6 changed more than ours: with a profile it runs Renaissance 9% faster than its 25.0.4 did, and the twenty-one programs and the two services 4 to 10% slower, in less memory. Every workload is listed, including the ones where CrucibleVM loses. <a href="#tested-title">What it was measured on</a> is below; one machine is one machine, so please run your own.</p>
 
 			<dl class="stats">
 				<div>
 					<dt>Renaissance, fourteen benchmarks, from sampled stacks</dt>
-					<dd><strong>0.814</strong> of Oracle's time</dd>
-					<dd class="stat-note">In 0.87 of its peak memory; one session of three rounds on 0.8.0, where one on 0.7.0 gave 0.809 and three on 0.5.0 0.820 to 0.822</dd>
+					<dd><strong>0.905</strong> of Oracle's time</dd>
+					<dd class="stat-note">Against Oracle GraalVM 25.6.5.1, in 1.09 of its peak memory, one session of three rounds; against its 25.0.4, 0.814 in 0.87 of its memory</dd>
 				</div>
 				<div>
 					<dt>Behind Oracle</dt>
-					<dd><strong>1</strong> of fourteen</dd>
-					<dd class="stat-note">rx-scrabble, by 3%: Oracle's young generation holds a whole iteration, CrucibleVM's collects once inside each</dd>
+					<dd><strong>4</strong> of fourteen</dd>
+					<dd class="stat-note">With a profile, against Oracle 25.6: scala-doku by 11%, philosophers by 10%, scala-kmeans by 7%, rx-scrabble by 2.5%; against 25.0.4 only rx-scrabble was</dd>
 				</div>
 				<div>
 					<dt>Without a profile, both at <code>-O3</code></dt>
-					<dd><strong>0.90</strong> of Oracle's time</dd>
-					<dd class="stat-note">0.902 on 0.8.0, 0.899 and 0.883 in two sessions on 0.7.0, in 0.73 of its peak memory, no benchmark given its own recording; ahead on ten, level on scala-kmeans, finagle-chirper and par-mnemonics, behind on rx-scrabble by 3%</dd>
+					<dd><strong>0.89</strong> of Oracle's time</dd>
+					<dd class="stat-note">0.886 against Oracle GraalVM 25.6.5.1 in 0.97 of its peak memory, no benchmark given its own recording; ahead on nine, level on scala-kmeans and finagle-http, behind on philosophers by 6%, future-genetic by 4% and akka-uct by 4%</dd>
 				</div>
 				<div>
 					<dt>Build time at <code>-O3</code></dt>
@@ -218,9 +218,9 @@ mx native-image -O3 -cp app.jar -o app-recording \
 					<dd class="stat-note">Over the fourteen, one build each on 8 processors, for images 1% smaller; the two finagle services build 4% longer</dd>
 				</div>
 			</dl>
-			<p class="how-to-read">Below 1 means less time than Oracle's binary: 0.809 is 19% less. It is the geometric mean, over the benchmarks, of CrucibleVM's time divided by Oracle's.</p>
+			<p class="how-to-read">Below 1 means less time than Oracle's binary: 0.905 is 9.5% less. It is the geometric mean, over the benchmarks, of CrucibleVM's time divided by Oracle's.</p>
 
-			<h3 class="sub-title">Services and samples</h3>
+			<h3 class="sub-title">Services and samples <span>against Oracle GraalVM 25.0.4, on 0.5.0</span></h3>
 			<div class="table-wrap">
 				<table>
 					<thead>
@@ -253,24 +253,24 @@ mx native-image -O3 -cp app.jar -o app-recording \
 				<a class="chart-light" href="assets/charts/quarkus-spring-light.svg" title="Open the full-size chart"><img src="assets/charts/quarkus-spring-light.svg" alt="Boot and first response time, throughput and memory after the first request for Quarkus and Spring Boot, on the JVM and as native images from Oracle GraalVM and CrucibleVM with and without a profile" width="1343" height="1115" loading="lazy"></a>
 				<a class="chart-dark" href="assets/charts/quarkus-spring-dark.svg" title="Open the full-size chart"><img src="assets/charts/quarkus-spring-dark.svg" alt="" width="1343" height="1115" loading="lazy"></a>
 			</figure>
-			<p class="how-to-read">With a profile, Quarkus serves 6% more requests a second built by CrucibleVM 0.8.0 than by Oracle GraalVM, 15,873 against 15,040, where 0.1.0 was 3% behind, and Spring Boot 30% more, 5,806 against 4,456; without a profile, 20% and 39% more, 11,390 against 9,467 and 4,237 against 3,048. Boot and first response are level with a profile, 24 ms for both on Quarkus and 110 against 111 ms on Spring Boot, and sooner without one, 25 against 30 ms and 123 against 130. Memory after the first request is lower on every bar since the code is laid out in startup order: 42 MB against 45 and 64 against 70 on Quarkus, 110 against 114 and 158 against 166 on Spring Boot, although CrucibleVM's images without a profile carry 87 and 159 MB of machine code against Oracle's 51 and 102, being <code>-O3</code> builds. The chart does not show memory under load: with a profile CrucibleVM's Quarkus image peaks at 114 MB against Oracle's 156 and its Spring Boot image at 219 MB against 200, both under <code>-Xmx512m</code>; without a profile Spring Boot's young generation grows to 128 MB where Oracle's stays at 88, 280 MB against 227.</p>
+			<p class="how-to-read">With a profile, Quarkus serves 10% more requests a second built by CrucibleVM 0.8.0 than by Oracle GraalVM 25.6.5.1, 15,831 against 14,419, and Spring Boot 40% more, 5,768 against 4,131; without a profile, 29% and 54% more, 11,454 against 8,874 and 4,239 against 2,749. Boot and first response come sooner, 24 against 29 ms on Quarkus with a profile and 111 against 124 ms on Spring Boot. Memory after the first request is level with a profile, 42 MB against 41 on Quarkus and 110 against 110 on Spring Boot, and lower without one, 61 against 68 and 153 against 172, since the code is laid out in startup order. The chart does not show memory under load, and there Oracle 25.6 holds much less than its 25.0.4 did, and less than CrucibleVM: with a profile 85 MB against 115 on Quarkus and 110 against 218 on Spring Boot, without one 113 against 145 and 171 against 281, all under <code>-Xmx512m</code>. Oracle's 25.6 serves 4 to 10% fewer requests than its 25.0.4 for it; CrucibleVM grows its young generation for throughput, and is working on the memory.</p>
 			<p class="how-to-read">Out of the box without <code>-Xmx</code>, 90 s at 100 connections, measured on 0.5.0, the profiled images came to the same: Quarkus 16,045 requests a second against 15,077 in a peak of 110 MB against 162, Spring Boot 5,579 against 4,476 in 128 MB against 194. A 30-minute soak at 100 connections answers every request on both, with memory flat from the first minute to the last.</p>
-			<p class="fine-print">Measured on the machine below the way Quarkus's lab measures, from its <code>main.yml</code>: its time-to-first-request script; resident memory from <code>pmap</code> 20 s after the start and after the first request; requests a second over 30 s at 100 connections after 2 minutes of warm-up and a 30 s pause; a fresh database for every measurement, Quarkus's PostgreSQL 17 image and settings; three rounds, the runtimes in turn, averaged as Quarkus's charts are. Different from Quarkus's lab: <code>oha</code> in place of Hyperfoil; the application on two cores (four threads), the database on two and the load generator on two, where the lab gives each its own cores of a 64-thread Xeon; the first round's boot time left out, since the image was not yet in the file cache and a native image took 4 to 10 times longer. Quarkus 3.39.4, Spring Boot 4.1.1, <code>-Xmx512m -Xms512m</code> for every runtime and <code>-XX:+UseNUMA</code> on the JVM, CrucibleVM 0.8.0 with its defaults (images built from <code>ae545919eae</code> with the startup layout 0.8.0 turns on; its later changes leave these services as they were), measured 2026-12-13, Oracle GraalVM's images and both profiles as recorded in October. These numbers are not comparable with Quarkus's published ones. The chart is drawn by Quarkus's generator from <a href="https://github.com/quarkusio/benchmarks">quarkusio/benchmarks</a>, with the eight native runtimes added.</p>
+			<p class="fine-print">Measured on the machine below the way Quarkus's lab measures, from its <code>main.yml</code>: its time-to-first-request script; resident memory from <code>pmap</code> 20 s after the start and after the first request; requests a second over 30 s at 100 connections after 2 minutes of warm-up and a 30 s pause; a fresh database for every measurement, Quarkus's PostgreSQL 17 image and settings; three rounds, the runtimes in turn, averaged as Quarkus's charts are. Different from Quarkus's lab: <code>oha</code> in place of Hyperfoil; the application on two cores (four threads), the database on two and the load generator on two, where the lab gives each its own cores of a 64-thread Xeon; the first round's boot time left out, since the image was not yet in the file cache and a native image took 4 to 10 times longer. Quarkus 3.39.4, Spring Boot 4.1.1, <code>-Xmx512m -Xms512m</code> for every runtime and <code>-XX:+UseNUMA</code> on the JVM, CrucibleVM 0.8.0 with its defaults (images built from <code>ae545919eae</code> with the startup layout 0.8.0 turns on; its later changes leave these services as they were), measured 2026-12-15, against Oracle GraalVM 25.6.5.1's images built from the same arguments and profiled under the same training load. These numbers are not comparable with Quarkus's published ones. The chart is drawn by Quarkus's generator from <a href="https://github.com/quarkusio/benchmarks">quarkusio/benchmarks</a>, with the eight native runtimes added.</p>
 
 			<h3 class="sub-title" id="programs-title">Twenty-one Java programs <span>each built four ways, every binary's output the JVM's</span></h3>
 			<dl class="stats">
 				<div>
 					<dt>Without a profile</dt>
-					<dd><strong>19%</strong> faster than Oracle</dd>
-					<dd class="stat-note">The geometric mean of the 21; ahead on 20, level on ZXing</dd>
+					<dd><strong>25%</strong> faster than Oracle</dd>
+					<dd class="stat-note">The geometric mean of the 21 against Oracle GraalVM 25.6.5.1; ahead on 20, behind on ZXing by 2%; against its 25.0.4, 19%</dd>
 				</div>
 				<div>
 					<dt>With a profile</dt>
-					<dd><strong>13%</strong> faster than Oracle</dd>
-					<dd class="stat-note">Ahead on 18, level on ANTLR, behind on Checkstyle by 1.5% and ZXing by 5%; Tika in 0.37 of Oracle's time</dd>
+					<dd><strong>17%</strong> faster than Oracle</dd>
+					<dd class="stat-note">Ahead on 18, level on Gson and Commons Math, behind on ZXing by 6%; Tika in 0.39 of Oracle's time; against its 25.0.4, 13%</dd>
 				</div>
 			</dl>
-			<p class="how-to-read">Libraries and tools as people run them, each on a fixed workload of real input: Java sources, HTML pages, PDFs, YAML, JSON, spreadsheets, archives, geometry. Oracle GraalVM 25.0.4 without a profile and with <code>--pgo</code>, CrucibleVM without a profile and with <code>crucible/pgo.sh</code>, each profile recorded on a different part of the input than the one timed. A bar is how much faster CrucibleVM's binary finished than Oracle's; hover a row for the times.</p>
+			<p class="how-to-read">Libraries and tools as people run them, each on a fixed workload of real input: Java sources, HTML pages, PDFs, YAML, JSON, spreadsheets, archives, geometry. Oracle GraalVM 25.6.5.1 without a profile and with <code>--pgo</code>, CrucibleVM without a profile and with <code>crucible/pgo.sh</code>, each profile recorded on a different part of the input than the one timed. A bar is how much faster CrucibleVM's binary finished than Oracle's; hover a row for the times.</p>
 <!-- programs-chart:start -->
 <figure class="programs-figure">
 <svg class="programs-chart" viewBox="0 0 744 603" role="img" aria-labelledby="programs-chart-title programs-chart-desc">
@@ -298,208 +298,214 @@ mx native-image -O3 -cp app.jar -o app-recording \
 <text class="pc-tick" x="703.2" y="583" text-anchor="middle">+60%</text>
 <text class="pc-tick" x="474" y="28">slower ←</text>
 <text class="pc-tick" x="736" y="28" text-anchor="end">→ faster than Oracle</text>
-<g class="pc-row" style="--d:0ms"><title>Tika 4.2, extracts text from 51 documents: Oracle GraalVM 43.9 s and 41.4 s with a profile, CrucibleVM 15.6 s and 15.2 s</title>
+<g class="pc-row" style="--d:0ms"><title>Tika 4.2, extracts text from 51 documents: Oracle GraalVM 42.4 s and 38.4 s with a profile, CrucibleVM 15.7 s and 15.1 s</title>
 <rect class="pc-hit" x="0" y="40" width="744" height="25"/>
 <text class="pc-name" x="166" y="55" text-anchor="end">Tika 4.2</text>
 <rect class="pc-bar pc-win" x="210.8" y="44" width="229.2" height="13" rx="3"/>
 <line class="pc-break" x1="407.0" y1="58" x2="413.0" y2="43"/>
 <line class="pc-break" x1="412.0" y1="58" x2="418.0" y2="43"/>
-<text class="pc-value pc-value-in" x="404.0" y="55" text-anchor="end">+181%</text>
+<text class="pc-value pc-value-in" x="404.0" y="55" text-anchor="end">+170%</text>
 <rect class="pc-bar pc-win" x="506.8" y="44" width="229.2" height="13" rx="3"/>
 <line class="pc-break" x1="703.0" y1="58" x2="709.0" y2="43"/>
 <line class="pc-break" x1="708.0" y1="58" x2="714.0" y2="43"/>
-<text class="pc-value pc-value-in" x="700.0" y="55" text-anchor="end">+172%</text>
+<text class="pc-value pc-value-in" x="700.0" y="55" text-anchor="end">+154%</text>
 </g>
-<g class="pc-row" style="--d:35ms"><title>PMD 7.29, checks java.base&#x27;s sources with the quickstart rules: Oracle GraalVM 6.5 s and 4.5 s with a profile, CrucibleVM 3.88 s and 3.33 s</title>
+<g class="pc-row" style="--d:35ms"><title>jsoup 1.24, parses and cleans 3,834 HTML pages: Oracle GraalVM 23.4 s and 15.4 s with a profile, CrucibleVM 10.6 s and 8.1 s</title>
 <rect class="pc-hit" x="0" y="65" width="744" height="25"/>
-<text class="pc-name" x="166" y="80" text-anchor="end">PMD 7.29</text>
-<rect class="pc-bar pc-win" x="210.8" y="69" width="221.1" height="13" rx="3"/>
-<text class="pc-value" x="437.9" y="80">+68%</text>
-<rect class="pc-bar pc-win" x="506.8" y="69" width="115.1" height="13" rx="3"/>
-<text class="pc-value" x="627.8" y="80">+35%</text>
+<text class="pc-name" x="166" y="80" text-anchor="end">jsoup 1.24</text>
+<rect class="pc-bar pc-win" x="210.8" y="69" width="229.2" height="13" rx="3"/>
+<line class="pc-break" x1="407.0" y1="83" x2="413.0" y2="68"/>
+<line class="pc-break" x1="412.0" y1="83" x2="418.0" y2="68"/>
+<text class="pc-value pc-value-in" x="404.0" y="80" text-anchor="end">+121%</text>
+<rect class="pc-bar pc-win" x="506.8" y="69" width="229.2" height="13" rx="3"/>
+<line class="pc-break" x1="703.0" y1="83" x2="709.0" y2="68"/>
+<line class="pc-break" x1="708.0" y1="83" x2="714.0" y2="68"/>
+<text class="pc-value pc-value-in" x="700.0" y="80" text-anchor="end">+90%</text>
 </g>
-<g class="pc-row" style="--d:70ms"><title>Avro 1.12, encodes and decodes 600,000 records: Oracle GraalVM 9.72 s and 7.91 s with a profile, CrucibleVM 7.12 s and 5.98 s</title>
+<g class="pc-row" style="--d:70ms"><title>Avro 1.12, encodes and decodes 600,000 records: Oracle GraalVM 9.8 s and 8.0 s with a profile, CrucibleVM 6.62 s and 5.54 s</title>
 <rect class="pc-hit" x="0" y="90" width="744" height="25"/>
 <text class="pc-name" x="166" y="105" text-anchor="end">Avro 1.12</text>
-<rect class="pc-bar pc-win" x="210.8" y="94" width="119.6" height="13" rx="3"/>
-<text class="pc-value" x="336.3" y="105">+37%</text>
-<rect class="pc-bar pc-win" x="506.8" y="94" width="105.7" height="13" rx="3"/>
-<text class="pc-value" x="618.4" y="105">+32%</text>
+<rect class="pc-bar pc-win" x="210.8" y="94" width="157.3" height="13" rx="3"/>
+<text class="pc-value" x="374.1" y="105">+48%</text>
+<rect class="pc-bar pc-win" x="506.8" y="94" width="145.4" height="13" rx="3"/>
+<text class="pc-value" x="658.2" y="105">+44%</text>
 </g>
-<g class="pc-row" style="--d:105ms"><title>Apache POI 5.5, writes and reads back 12 spreadsheets: Oracle GraalVM 7.16 s and 5.82 s with a profile, CrucibleVM 5.58 s and 4.73 s</title>
+<g class="pc-row" style="--d:105ms"><title>PMD 7.29, checks java.base&#x27;s sources with the quickstart rules: Oracle GraalVM 6.9 s and 4.71 s with a profile, CrucibleVM 3.96 s and 3.29 s</title>
 <rect class="pc-hit" x="0" y="115" width="744" height="25"/>
-<text class="pc-name" x="166" y="130" text-anchor="end">Apache POI 5.5</text>
-<rect class="pc-bar pc-win" x="210.8" y="119" width="92.7" height="13" rx="3"/>
-<text class="pc-value" x="309.5" y="130">+28%</text>
-<rect class="pc-bar pc-win" x="506.8" y="119" width="75.5" height="13" rx="3"/>
-<text class="pc-value" x="588.2" y="130">+23%</text>
+<text class="pc-name" x="166" y="130" text-anchor="end">PMD 7.29</text>
+<rect class="pc-bar pc-win" x="210.8" y="119" width="229.2" height="13" rx="3"/>
+<line class="pc-break" x1="407.0" y1="133" x2="413.0" y2="118"/>
+<line class="pc-break" x1="412.0" y1="133" x2="418.0" y2="118"/>
+<text class="pc-value pc-value-in" x="404.0" y="130" text-anchor="end">+74%</text>
+<rect class="pc-bar pc-win" x="506.8" y="119" width="141.4" height="13" rx="3"/>
+<text class="pc-value" x="654.1" y="130">+43%</text>
 </g>
-<g class="pc-row" style="--d:140ms"><title>Jackson 2.23, reads and writes three benchmark JSON files: Oracle GraalVM 5.48 s and 4.41 s with a profile, CrucibleVM 4.18 s and 3.59 s</title>
+<g class="pc-row" style="--d:140ms"><title>H2 2.5, runs a 400,000-row SQL script in memory: Oracle GraalVM 9.07 s and 7.51 s with a profile, CrucibleVM 6.41 s and 5.53 s</title>
 <rect class="pc-hit" x="0" y="140" width="744" height="25"/>
-<text class="pc-name" x="166" y="155" text-anchor="end">Jackson 2.23</text>
-<rect class="pc-bar pc-win" x="210.8" y="144" width="101.9" height="13" rx="3"/>
-<text class="pc-value" x="318.6" y="155">+31%</text>
-<rect class="pc-bar pc-win" x="506.8" y="144" width="74.8" height="13" rx="3"/>
-<text class="pc-value" x="587.6" y="155">+23%</text>
+<text class="pc-name" x="166" y="155" text-anchor="end">H2 2.5</text>
+<rect class="pc-bar pc-win" x="210.8" y="144" width="135.9" height="13" rx="3"/>
+<text class="pc-value" x="352.7" y="155">+41%</text>
+<rect class="pc-bar pc-win" x="506.8" y="144" width="117.3" height="13" rx="3"/>
+<text class="pc-value" x="630.0" y="155">+36%</text>
 </g>
-<g class="pc-row" style="--d:175ms"><title>Commons Compress 1.28, writes and reads tar.gz, tar.bz2 and zip: Oracle GraalVM 14.1 s and 15.6 s with a profile, CrucibleVM 13.4 s and 13.0 s</title>
+<g class="pc-row" style="--d:175ms"><title>Checkstyle 14.4, checks 946 files of java.base: Oracle GraalVM 122.0 s and 75.4 s with a profile, CrucibleVM 81.0 s and 59.5 s</title>
 <rect class="pc-hit" x="0" y="165" width="744" height="25"/>
-<text class="pc-name" x="166" y="180" text-anchor="end">Commons Compress 1.28</text>
-<rect class="pc-bar pc-win" x="210.8" y="169" width="17.1" height="13" rx="3"/>
-<text class="pc-value" x="233.9" y="180">+5%</text>
-<rect class="pc-bar pc-win" x="506.8" y="169" width="65.5" height="13" rx="3"/>
-<text class="pc-value" x="578.2" y="180">+20%</text>
+<text class="pc-name" x="166" y="180" text-anchor="end">Checkstyle 14.4</text>
+<rect class="pc-bar pc-win" x="210.8" y="169" width="165.8" height="13" rx="3"/>
+<text class="pc-value" x="382.5" y="180">+51%</text>
+<rect class="pc-bar pc-win" x="506.8" y="169" width="87.5" height="13" rx="3"/>
+<text class="pc-value" x="600.3" y="180">+27%</text>
 </g>
-<g class="pc-row" style="--d:210ms"><title>H2 2.5, runs a 400,000-row SQL script in memory: Oracle GraalVM 8.26 s and 6.52 s with a profile, CrucibleVM 6.44 s and 5.45 s</title>
+<g class="pc-row" style="--d:210ms"><title>Jackson 2.23, reads and writes three benchmark JSON files: Oracle GraalVM 5.62 s and 4.56 s with a profile, CrucibleVM 4.19 s and 3.63 s</title>
 <rect class="pc-hit" x="0" y="190" width="744" height="25"/>
-<text class="pc-name" x="166" y="205" text-anchor="end">H2 2.5</text>
-<rect class="pc-bar pc-win" x="210.8" y="194" width="92.6" height="13" rx="3"/>
-<text class="pc-value" x="309.3" y="205">+28%</text>
-<rect class="pc-bar pc-win" x="506.8" y="194" width="64.3" height="13" rx="3"/>
-<text class="pc-value" x="577.0" y="205">+20%</text>
+<text class="pc-name" x="166" y="205" text-anchor="end">Jackson 2.23</text>
+<rect class="pc-bar pc-win" x="210.8" y="194" width="111.8" height="13" rx="3"/>
+<text class="pc-value" x="328.5" y="205">+34%</text>
+<rect class="pc-bar pc-win" x="506.8" y="194" width="83.9" height="13" rx="3"/>
+<text class="pc-value" x="596.7" y="205">+26%</text>
 </g>
-<g class="pc-row" style="--d:245ms"><title>Rhino 1.9, interprets six Octane benchmarks: Oracle GraalVM 7.39 s and 6.77 s with a profile, CrucibleVM 6.51 s and 5.78 s</title>
+<g class="pc-row" style="--d:245ms"><title>Rhino 1.9, interprets six Octane benchmarks: Oracle GraalVM 8.47 s and 7.04 s with a profile, CrucibleVM 6.56 s and 5.8 s</title>
 <rect class="pc-hit" x="0" y="215" width="744" height="25"/>
 <text class="pc-name" x="166" y="230" text-anchor="end">Rhino 1.9</text>
-<rect class="pc-bar pc-win" x="210.8" y="219" width="44.3" height="13" rx="3"/>
-<text class="pc-value" x="261.0" y="230">+14%</text>
-<rect class="pc-bar pc-win" x="506.8" y="219" width="56.1" height="13" rx="3"/>
-<text class="pc-value" x="568.8" y="230">+17%</text>
+<rect class="pc-bar pc-win" x="210.8" y="219" width="95.4" height="13" rx="3"/>
+<text class="pc-value" x="312.1" y="230">+29%</text>
+<rect class="pc-bar pc-win" x="506.8" y="219" width="70.0" height="13" rx="3"/>
+<text class="pc-value" x="582.8" y="230">+21%</text>
 </g>
-<g class="pc-row" style="--d:280ms"><title>Lucene 10.6, indexes 1,504 sources, runs 300 queries: Oracle GraalVM 3.23 s and 2.25 s with a profile, CrucibleVM 2.44 s and 2.03 s</title>
+<g class="pc-row" style="--d:280ms"><title>PDFBox 3.0, makes 20 PDFs, merges them, extracts the text: Oracle GraalVM 1.48 s and 1.34 s with a profile, CrucibleVM 1.3 s and 1.12 s</title>
 <rect class="pc-hit" x="0" y="240" width="744" height="25"/>
-<text class="pc-name" x="166" y="255" text-anchor="end">Lucene 10.6</text>
-<rect class="pc-bar pc-win" x="210.8" y="244" width="106.0" height="13" rx="3"/>
-<text class="pc-value" x="322.8" y="255">+32%</text>
-<rect class="pc-bar pc-win" x="506.8" y="244" width="35.5" height="13" rx="3"/>
-<text class="pc-value" x="548.2" y="255">+11%</text>
+<text class="pc-name" x="166" y="255" text-anchor="end">PDFBox 3.0</text>
+<rect class="pc-bar pc-win" x="210.8" y="244" width="45.3" height="13" rx="3"/>
+<text class="pc-value" x="262.1" y="255">+14%</text>
+<rect class="pc-bar pc-win" x="506.8" y="244" width="64.3" height="13" rx="3"/>
+<text class="pc-value" x="577.1" y="255">+20%</text>
 </g>
-<g class="pc-row" style="--d:315ms"><title>jsoup 1.24, parses and cleans 3,834 HTML pages: Oracle GraalVM 12.2 s and 8.82 s with a profile, CrucibleVM 10.6 s and 8.11 s</title>
+<g class="pc-row" style="--d:315ms"><title>Apache POI 5.5, writes and reads back 12 spreadsheets: Oracle GraalVM 7.73 s and 5.36 s with a profile, CrucibleVM 5.71 s and 4.69 s</title>
 <rect class="pc-hit" x="0" y="265" width="744" height="25"/>
-<text class="pc-name" x="166" y="280" text-anchor="end">jsoup 1.24</text>
-<rect class="pc-bar pc-win" x="210.8" y="269" width="49.4" height="13" rx="3"/>
-<text class="pc-value" x="266.2" y="280">+15%</text>
-<rect class="pc-bar pc-win" x="506.8" y="269" width="28.7" height="13" rx="3"/>
-<text class="pc-value" x="541.4" y="280">+9%</text>
+<text class="pc-name" x="166" y="280" text-anchor="end">Apache POI 5.5</text>
+<rect class="pc-bar pc-win" x="210.8" y="269" width="115.9" height="13" rx="3"/>
+<text class="pc-value" x="332.6" y="280">+35%</text>
+<rect class="pc-bar pc-win" x="506.8" y="269" width="46.8" height="13" rx="3"/>
+<text class="pc-value" x="559.5" y="280">+14%</text>
 </g>
-<g class="pc-row" style="--d:350ms"><title>PDFBox 3.0, makes 20 PDFs, merges them, extracts the text: Oracle GraalVM 1.37 s and 1.19 s with a profile, CrucibleVM 1.33 s and 1.12 s</title>
+<g class="pc-row" style="--d:350ms"><title>JavaParser 3.28, parses and reprints 1,504 sources: Oracle GraalVM 9.18 s and 5.51 s with a profile, CrucibleVM 6.52 s and 4.9 s</title>
 <rect class="pc-hit" x="0" y="290" width="744" height="25"/>
-<text class="pc-name" x="166" y="305" text-anchor="end">PDFBox 3.0</text>
-<rect class="pc-bar pc-win" x="210.8" y="294" width="9.8" height="13" rx="3"/>
-<text class="pc-value" x="226.6" y="305">+3%</text>
-<rect class="pc-bar pc-win" x="506.8" y="294" width="20.5" height="13" rx="3"/>
-<text class="pc-value" x="533.2" y="305">+6%</text>
+<text class="pc-name" x="166" y="305" text-anchor="end">JavaParser 3.28</text>
+<rect class="pc-bar pc-win" x="210.8" y="294" width="133.6" height="13" rx="3"/>
+<text class="pc-value" x="350.4" y="305">+41%</text>
+<rect class="pc-bar pc-win" x="506.8" y="294" width="40.8" height="13" rx="3"/>
+<text class="pc-value" x="553.5" y="305">+12%</text>
 </g>
-<g class="pc-row" style="--d:385ms"><title>SnakeYAML 2.7, loads and dumps 1,405 YAML files: Oracle GraalVM 2.81 s and 2.06 s with a profile, CrucibleVM 2.51 s and 1.94 s</title>
+<g class="pc-row" style="--d:385ms"><title>ANTLR 4.13, generates parsers for 12 grammars: Oracle GraalVM 9.03 s and 6.57 s with a profile, CrucibleVM 7.48 s and 5.92 s</title>
 <rect class="pc-hit" x="0" y="315" width="744" height="25"/>
-<text class="pc-name" x="166" y="330" text-anchor="end">SnakeYAML 2.7</text>
-<rect class="pc-bar pc-win" x="210.8" y="319" width="39.1" height="13" rx="3"/>
-<text class="pc-value" x="255.9" y="330">+12%</text>
-<rect class="pc-bar pc-win" x="506.8" y="319" width="20.3" height="13" rx="3"/>
-<text class="pc-value" x="533.0" y="330">+6%</text>
+<text class="pc-name" x="166" y="330" text-anchor="end">ANTLR 4.13</text>
+<rect class="pc-bar pc-win" x="210.8" y="319" width="67.9" height="13" rx="3"/>
+<text class="pc-value" x="284.6" y="330">+21%</text>
+<rect class="pc-bar pc-win" x="506.8" y="319" width="36.0" height="13" rx="3"/>
+<text class="pc-value" x="548.7" y="330">+11%</text>
 </g>
-<g class="pc-row" style="--d:420ms"><title>FreeMarker 2.3, renders three templates 1,500 times: Oracle GraalVM 8.62 s and 6.67 s with a profile, CrucibleVM 7.74 s and 6.34 s</title>
+<g class="pc-row" style="--d:420ms"><title>JTS 1.20, buffers, unions and intersects 20,000 polygons: Oracle GraalVM 1.87 s and 1.58 s with a profile, CrucibleVM 1.61 s and 1.48 s</title>
 <rect class="pc-hit" x="0" y="340" width="744" height="25"/>
-<text class="pc-name" x="166" y="355" text-anchor="end">FreeMarker 2.3</text>
-<rect class="pc-bar pc-win" x="210.8" y="344" width="37.2" height="13" rx="3"/>
-<text class="pc-value" x="254.0" y="355">+11%</text>
-<rect class="pc-bar pc-win" x="506.8" y="344" width="17.0" height="13" rx="3"/>
-<text class="pc-value" x="529.8" y="355">+5%</text>
+<text class="pc-name" x="166" y="355" text-anchor="end">JTS 1.20</text>
+<rect class="pc-bar pc-win" x="210.8" y="344" width="52.9" height="13" rx="3"/>
+<text class="pc-value" x="269.6" y="355">+16%</text>
+<rect class="pc-bar pc-win" x="506.8" y="344" width="22.1" height="13" rx="3"/>
+<text class="pc-value" x="534.9" y="355">+7%</text>
 </g>
-<g class="pc-row" style="--d:455ms"><title>Gson 2.15, writes and reads 200,000 orders as JSON: Oracle GraalVM 13.4 s and 9.75 s with a profile, CrucibleVM 11.1 s and 9.41 s</title>
+<g class="pc-row" style="--d:455ms"><title>FreeMarker 2.3, renders three templates 1,500 times: Oracle GraalVM 8.74 s and 6.77 s with a profile, CrucibleVM 7.77 s and 6.37 s</title>
 <rect class="pc-hit" x="0" y="365" width="744" height="25"/>
-<text class="pc-name" x="166" y="380" text-anchor="end">Gson 2.15</text>
-<rect class="pc-bar pc-win" x="210.8" y="369" width="67.9" height="13" rx="3"/>
-<text class="pc-value" x="284.6" y="380">+21%</text>
-<rect class="pc-bar pc-win" x="506.8" y="369" width="11.8" height="13" rx="3"/>
-<text class="pc-value" x="524.6" y="380">+4%</text>
+<text class="pc-name" x="166" y="380" text-anchor="end">FreeMarker 2.3</text>
+<rect class="pc-bar pc-win" x="210.8" y="369" width="40.9" height="13" rx="3"/>
+<text class="pc-value" x="257.6" y="380">+12%</text>
+<rect class="pc-bar pc-win" x="506.8" y="369" width="20.6" height="13" rx="3"/>
+<text class="pc-value" x="533.3" y="380">+6%</text>
 </g>
-<g class="pc-row" style="--d:490ms"><title>JavaParser 3.28, parses and reprints 1,504 sources: Oracle GraalVM 7.62 s and 4.99 s with a profile, CrucibleVM 6.54 s and 4.87 s</title>
+<g class="pc-row" style="--d:490ms"><title>Log4j 2.26, writes two million log lines: Oracle GraalVM 3.85 s and 3.03 s with a profile, CrucibleVM 3.6 s and 2.94 s</title>
 <rect class="pc-hit" x="0" y="390" width="744" height="25"/>
-<text class="pc-name" x="166" y="405" text-anchor="end">JavaParser 3.28</text>
-<rect class="pc-bar pc-win" x="210.8" y="394" width="54.1" height="13" rx="3"/>
-<text class="pc-value" x="270.8" y="405">+17%</text>
-<rect class="pc-bar pc-win" x="506.8" y="394" width="8.1" height="13" rx="3"/>
-<text class="pc-value" x="520.8" y="405">+2%</text>
+<text class="pc-name" x="166" y="405" text-anchor="end">Log4j 2.26</text>
+<rect class="pc-bar pc-win" x="210.8" y="394" width="22.7" height="13" rx="3"/>
+<text class="pc-value" x="239.5" y="405">+7%</text>
+<rect class="pc-bar pc-win" x="506.8" y="394" width="10.0" height="13" rx="3"/>
+<text class="pc-value" x="522.8" y="405">+3%</text>
 </g>
-<g class="pc-row" style="--d:525ms"><title>Commons Math 3.6, solves, decomposes, integrates and fits: Oracle GraalVM 6.86 s and 5.15 s with a profile, CrucibleVM 5.47 s and 5.04 s</title>
+<g class="pc-row" style="--d:525ms"><title>Lucene 10.6, indexes 1,504 sources, runs 300 queries: Oracle GraalVM 3.18 s and 2.08 s with a profile, CrucibleVM 2.45 s and 2.03 s</title>
 <rect class="pc-hit" x="0" y="415" width="744" height="25"/>
-<text class="pc-name" x="166" y="430" text-anchor="end">Commons Math 3.6</text>
-<rect class="pc-bar pc-win" x="210.8" y="419" width="83.2" height="13" rx="3"/>
-<text class="pc-value" x="300.0" y="430">+25%</text>
-<rect class="pc-bar pc-win" x="506.8" y="419" width="7.1" height="13" rx="3"/>
-<text class="pc-value" x="519.9" y="430">+2%</text>
+<text class="pc-name" x="166" y="430" text-anchor="end">Lucene 10.6</text>
+<rect class="pc-bar pc-win" x="210.8" y="419" width="97.6" height="13" rx="3"/>
+<text class="pc-value" x="314.3" y="430">+30%</text>
+<rect class="pc-bar pc-win" x="506.8" y="419" width="8.1" height="13" rx="3"/>
+<text class="pc-value" x="520.8" y="430">+2%</text>
 </g>
-<g class="pc-row" style="--d:560ms"><title>JTS 1.20, buffers, unions and intersects 20,000 polygons: Oracle GraalVM 1.82 s and 1.51 s with a profile, CrucibleVM 1.61 s and 1.48 s</title>
+<g class="pc-row" style="--d:560ms"><title>SnakeYAML 2.7, loads and dumps 1,405 YAML files: Oracle GraalVM 2.77 s and 1.96 s with a profile, CrucibleVM 2.5 s and 1.93 s</title>
 <rect class="pc-hit" x="0" y="440" width="744" height="25"/>
-<text class="pc-name" x="166" y="455" text-anchor="end">JTS 1.20</text>
-<rect class="pc-bar pc-win" x="210.8" y="444" width="42.7" height="13" rx="3"/>
-<text class="pc-value" x="259.5" y="455">+13%</text>
-<rect class="pc-bar pc-win" x="506.8" y="444" width="6.6" height="13" rx="3"/>
-<text class="pc-value" x="519.4" y="455">+2%</text>
+<text class="pc-name" x="166" y="455" text-anchor="end">SnakeYAML 2.7</text>
+<rect class="pc-bar pc-win" x="210.8" y="444" width="35.4" height="13" rx="3"/>
+<text class="pc-value" x="252.1" y="455">+11%</text>
+<rect class="pc-bar pc-win" x="506.8" y="444" width="5.1" height="13" rx="3"/>
+<text class="pc-value" x="517.8" y="455">+2%</text>
 </g>
-<g class="pc-row" style="--d:595ms"><title>Log4j 2.26, writes two million log lines: Oracle GraalVM 3.66 s and 3.0 s with a profile, CrucibleVM 3.47 s and 2.95 s</title>
+<g class="pc-row" style="--d:595ms"><title>Commons Compress 1.28, writes and reads tar.gz, tar.bz2 and zip: Oracle GraalVM 15.1 s and 13.1 s with a profile, CrucibleVM 13.3 s and 12.9 s</title>
 <rect class="pc-hit" x="0" y="465" width="744" height="25"/>
-<text class="pc-name" x="166" y="480" text-anchor="end">Log4j 2.26</text>
-<rect class="pc-bar pc-win" x="210.8" y="469" width="17.9" height="13" rx="3"/>
-<text class="pc-value" x="234.7" y="480">+5%</text>
-<rect class="pc-bar pc-win" x="506.8" y="469" width="5.6" height="13" rx="3"/>
-<text class="pc-value" x="518.3" y="480">+2%</text>
+<text class="pc-name" x="166" y="480" text-anchor="end">Commons Compress 1.28</text>
+<rect class="pc-bar pc-win" x="210.8" y="469" width="44.3" height="13" rx="3"/>
+<text class="pc-value" x="261.1" y="480">+14%</text>
+<rect class="pc-bar pc-win" x="506.8" y="469" width="5.1" height="13" rx="3"/>
+<text class="pc-value" x="517.8" y="480">+2%</text>
 </g>
-<g class="pc-row" style="--d:630ms"><title>ANTLR 4.13, generates parsers for 12 grammars: Oracle GraalVM 8.64 s and 5.89 s with a profile, CrucibleVM 7.48 s and 5.91 s</title>
+<g class="pc-row" style="--d:630ms"><title>Gson 2.15, writes and reads 200,000 orders as JSON: Oracle GraalVM 13.6 s and 9.38 s with a profile, CrucibleVM 11.1 s and 9.4 s</title>
 <rect class="pc-hit" x="0" y="490" width="744" height="25"/>
-<text class="pc-name" x="166" y="505" text-anchor="end">ANTLR 4.13</text>
-<rect class="pc-bar pc-win" x="210.8" y="494" width="50.8" height="13" rx="3"/>
-<text class="pc-value" x="267.5" y="505">+16%</text>
-<rect class="pc-bar pc-level pc-neg" x="505.6" y="494" width="1.5" height="13" rx="3"/>
-<text class="pc-value" x="499.6" y="505" text-anchor="end">level</text>
+<text class="pc-name" x="166" y="505" text-anchor="end">Gson 2.15</text>
+<rect class="pc-bar pc-win" x="210.8" y="494" width="73.8" height="13" rx="3"/>
+<text class="pc-value" x="290.5" y="505">+23%</text>
+<rect class="pc-bar pc-level pc-neg" x="506.1" y="494" width="1.5" height="13" rx="3"/>
+<text class="pc-value" x="500.1" y="505" text-anchor="end">level</text>
 </g>
-<g class="pc-row" style="--d:665ms"><title>Checkstyle 14.4, checks 946 files of java.base: Oracle GraalVM 88.4 s and 58.4 s with a profile, CrucibleVM 80.8 s and 59.3 s</title>
+<g class="pc-row" style="--d:665ms"><title>Commons Math 3.6, solves, decomposes, integrates and fits: Oracle GraalVM 6.02 s and 5.02 s with a profile, CrucibleVM 5.48 s and 5.04 s</title>
 <rect class="pc-hit" x="0" y="515" width="744" height="25"/>
-<text class="pc-name" x="166" y="530" text-anchor="end">Checkstyle 14.4</text>
-<rect class="pc-bar pc-win" x="210.8" y="519" width="30.8" height="13" rx="3"/>
-<text class="pc-value" x="247.6" y="530">+9%</text>
-<rect class="pc-bar pc-loss pc-neg" x="501.8" y="519" width="5.0" height="13" rx="3"/>
-<text class="pc-value" x="495.8" y="530" text-anchor="end">−2%</text>
+<text class="pc-name" x="166" y="530" text-anchor="end">Commons Math 3.6</text>
+<rect class="pc-bar pc-win" x="210.8" y="519" width="32.3" height="13" rx="3"/>
+<text class="pc-value" x="249.0" y="530">+10%</text>
+<rect class="pc-bar pc-level pc-neg" x="505.5" y="519" width="1.5" height="13" rx="3"/>
+<text class="pc-value" x="499.5" y="530" text-anchor="end">level</text>
 </g>
-<g class="pc-row" style="--d:700ms"><title>ZXing 3.5, encodes and decodes 24,000 QR and Aztec codes: Oracle GraalVM 8.83 s and 7.46 s with a profile, CrucibleVM 8.86 s and 7.82 s</title>
+<g class="pc-row" style="--d:700ms"><title>ZXing 3.5, encodes and decodes 24,000 QR and Aztec codes: Oracle GraalVM 8.7 s and 7.37 s with a profile, CrucibleVM 8.84 s and 7.8 s</title>
 <rect class="pc-hit" x="0" y="540" width="744" height="25"/>
 <text class="pc-name" x="166" y="555" text-anchor="end">ZXing 3.5</text>
-<rect class="pc-bar pc-level pc-neg" x="209.6" y="544" width="1.5" height="13" rx="3"/>
-<text class="pc-value" x="203.6" y="555" text-anchor="end">level</text>
-<rect class="pc-bar pc-loss pc-neg" x="491.7" y="544" width="15.1" height="13" rx="3"/>
-<text class="pc-value" x="485.7" y="555" text-anchor="end">−5%</text>
+<rect class="pc-bar pc-loss pc-neg" x="205.6" y="544" width="5.2" height="13" rx="3"/>
+<text class="pc-value" x="199.6" y="555" text-anchor="end">−2%</text>
+<rect class="pc-bar pc-loss pc-neg" x="488.7" y="544" width="18.1" height="13" rx="3"/>
+<text class="pc-value" x="482.7" y="555" text-anchor="end">−6%</text>
 </g>
 </svg>
 </figure>
 <details class="programs-table"><summary>Every time, in seconds</summary><div class="table-wrap"><table>
 <thead><tr><th scope="col">Program</th><th scope="col">What it does</th><th scope="col" class="num">Oracle</th><th scope="col" class="num">CrucibleVM</th><th scope="col" class="num">Oracle, profile</th><th scope="col" class="num">CrucibleVM, profile</th></tr></thead><tbody>
-<tr><td>PMD 7.29</td><td>checks java.base&#x27;s sources with the quickstart rules</td><td class="num">6.5</td><td class="num">3.88</td><td class="num">4.5</td><td class="num">3.33</td></tr>
-<tr><td>H2 2.5</td><td>runs a 400,000-row SQL script in memory</td><td class="num">8.26</td><td class="num">6.44</td><td class="num">6.52</td><td class="num">5.45</td></tr>
-<tr><td>PDFBox 3.0</td><td>makes 20 PDFs, merges them, extracts the text</td><td class="num">1.37</td><td class="num">1.33</td><td class="num">1.19</td><td class="num">1.12</td></tr>
-<tr><td>ANTLR 4.13</td><td>generates parsers for 12 grammars</td><td class="num">8.64</td><td class="num">7.48</td><td class="num">5.89</td><td class="num">5.91</td></tr>
-<tr><td>Rhino 1.9</td><td>interprets six Octane benchmarks</td><td class="num">7.39</td><td class="num">6.51</td><td class="num">6.77</td><td class="num">5.78</td></tr>
-<tr><td>Checkstyle 14.4</td><td>checks 946 files of java.base</td><td class="num">88.4</td><td class="num">80.8</td><td class="num">58.4</td><td class="num">59.3</td></tr>
-<tr><td>SnakeYAML 2.7</td><td>loads and dumps 1,405 YAML files</td><td class="num">2.81</td><td class="num">2.51</td><td class="num">2.06</td><td class="num">1.94</td></tr>
-<tr><td>jsoup 1.24</td><td>parses and cleans 3,834 HTML pages</td><td class="num">12.2</td><td class="num">10.6</td><td class="num">8.82</td><td class="num">8.11</td></tr>
-<tr><td>Tika 4.2</td><td>extracts text from 51 documents</td><td class="num">43.9</td><td class="num">15.6</td><td class="num">41.4</td><td class="num">15.2</td></tr>
-<tr><td>Lucene 10.6</td><td>indexes 1,504 sources, runs 300 queries</td><td class="num">3.23</td><td class="num">2.44</td><td class="num">2.25</td><td class="num">2.03</td></tr>
-<tr><td>Jackson 2.23</td><td>reads and writes three benchmark JSON files</td><td class="num">5.48</td><td class="num">4.18</td><td class="num">4.41</td><td class="num">3.59</td></tr>
-<tr><td>JavaParser 3.28</td><td>parses and reprints 1,504 sources</td><td class="num">7.62</td><td class="num">6.54</td><td class="num">4.99</td><td class="num">4.87</td></tr>
-<tr><td>Apache POI 5.5</td><td>writes and reads back 12 spreadsheets</td><td class="num">7.16</td><td class="num">5.58</td><td class="num">5.82</td><td class="num">4.73</td></tr>
-<tr><td>FreeMarker 2.3</td><td>renders three templates 1,500 times</td><td class="num">8.62</td><td class="num">7.74</td><td class="num">6.67</td><td class="num">6.34</td></tr>
-<tr><td>Log4j 2.26</td><td>writes two million log lines</td><td class="num">3.66</td><td class="num">3.47</td><td class="num">3.0</td><td class="num">2.95</td></tr>
-<tr><td>ZXing 3.5</td><td>encodes and decodes 24,000 QR and Aztec codes</td><td class="num">8.83</td><td class="num">8.86</td><td class="num">7.46</td><td class="num">7.82</td></tr>
-<tr><td>Commons Compress 1.28</td><td>writes and reads tar.gz, tar.bz2 and zip</td><td class="num">14.1</td><td class="num">13.4</td><td class="num">15.6</td><td class="num">13.0</td></tr>
-<tr><td>JTS 1.20</td><td>buffers, unions and intersects 20,000 polygons</td><td class="num">1.82</td><td class="num">1.61</td><td class="num">1.51</td><td class="num">1.48</td></tr>
-<tr><td>Gson 2.15</td><td>writes and reads 200,000 orders as JSON</td><td class="num">13.4</td><td class="num">11.1</td><td class="num">9.75</td><td class="num">9.41</td></tr>
-<tr><td>Avro 1.12</td><td>encodes and decodes 600,000 records</td><td class="num">9.72</td><td class="num">7.12</td><td class="num">7.91</td><td class="num">5.98</td></tr>
-<tr><td>Commons Math 3.6</td><td>solves, decomposes, integrates and fits</td><td class="num">6.86</td><td class="num">5.47</td><td class="num">5.15</td><td class="num">5.04</td></tr>
+<tr><td>PMD 7.29</td><td>checks java.base&#x27;s sources with the quickstart rules</td><td class="num">6.9</td><td class="num">3.96</td><td class="num">4.71</td><td class="num">3.29</td></tr>
+<tr><td>H2 2.5</td><td>runs a 400,000-row SQL script in memory</td><td class="num">9.07</td><td class="num">6.41</td><td class="num">7.51</td><td class="num">5.53</td></tr>
+<tr><td>PDFBox 3.0</td><td>makes 20 PDFs, merges them, extracts the text</td><td class="num">1.48</td><td class="num">1.3</td><td class="num">1.34</td><td class="num">1.12</td></tr>
+<tr><td>ANTLR 4.13</td><td>generates parsers for 12 grammars</td><td class="num">9.03</td><td class="num">7.48</td><td class="num">6.57</td><td class="num">5.92</td></tr>
+<tr><td>Rhino 1.9</td><td>interprets six Octane benchmarks</td><td class="num">8.47</td><td class="num">6.56</td><td class="num">7.04</td><td class="num">5.8</td></tr>
+<tr><td>Checkstyle 14.4</td><td>checks 946 files of java.base</td><td class="num">122.0</td><td class="num">81.0</td><td class="num">75.4</td><td class="num">59.5</td></tr>
+<tr><td>SnakeYAML 2.7</td><td>loads and dumps 1,405 YAML files</td><td class="num">2.77</td><td class="num">2.5</td><td class="num">1.96</td><td class="num">1.93</td></tr>
+<tr><td>jsoup 1.24</td><td>parses and cleans 3,834 HTML pages</td><td class="num">23.4</td><td class="num">10.6</td><td class="num">15.4</td><td class="num">8.1</td></tr>
+<tr><td>Tika 4.2</td><td>extracts text from 51 documents</td><td class="num">42.4</td><td class="num">15.7</td><td class="num">38.4</td><td class="num">15.1</td></tr>
+<tr><td>Lucene 10.6</td><td>indexes 1,504 sources, runs 300 queries</td><td class="num">3.18</td><td class="num">2.45</td><td class="num">2.08</td><td class="num">2.03</td></tr>
+<tr><td>Jackson 2.23</td><td>reads and writes three benchmark JSON files</td><td class="num">5.62</td><td class="num">4.19</td><td class="num">4.56</td><td class="num">3.63</td></tr>
+<tr><td>JavaParser 3.28</td><td>parses and reprints 1,504 sources</td><td class="num">9.18</td><td class="num">6.52</td><td class="num">5.51</td><td class="num">4.9</td></tr>
+<tr><td>Apache POI 5.5</td><td>writes and reads back 12 spreadsheets</td><td class="num">7.73</td><td class="num">5.71</td><td class="num">5.36</td><td class="num">4.69</td></tr>
+<tr><td>FreeMarker 2.3</td><td>renders three templates 1,500 times</td><td class="num">8.74</td><td class="num">7.77</td><td class="num">6.77</td><td class="num">6.37</td></tr>
+<tr><td>Log4j 2.26</td><td>writes two million log lines</td><td class="num">3.85</td><td class="num">3.6</td><td class="num">3.03</td><td class="num">2.94</td></tr>
+<tr><td>ZXing 3.5</td><td>encodes and decodes 24,000 QR and Aztec codes</td><td class="num">8.7</td><td class="num">8.84</td><td class="num">7.37</td><td class="num">7.8</td></tr>
+<tr><td>Commons Compress 1.28</td><td>writes and reads tar.gz, tar.bz2 and zip</td><td class="num">15.1</td><td class="num">13.3</td><td class="num">13.1</td><td class="num">12.9</td></tr>
+<tr><td>JTS 1.20</td><td>buffers, unions and intersects 20,000 polygons</td><td class="num">1.87</td><td class="num">1.61</td><td class="num">1.58</td><td class="num">1.48</td></tr>
+<tr><td>Gson 2.15</td><td>writes and reads 200,000 orders as JSON</td><td class="num">13.6</td><td class="num">11.1</td><td class="num">9.38</td><td class="num">9.4</td></tr>
+<tr><td>Avro 1.12</td><td>encodes and decodes 600,000 records</td><td class="num">9.8</td><td class="num">6.62</td><td class="num">8.0</td><td class="num">5.54</td></tr>
+<tr><td>Commons Math 3.6</td><td>solves, decomposes, integrates and fits</td><td class="num">6.02</td><td class="num">5.48</td><td class="num">5.02</td><td class="num">5.04</td></tr>
 </tbody></table></div></details>
 <!-- programs-chart:end -->
-			<p class="fine-print">Wall time of the whole process, the median of five rounds on eight processors of the machine below. On one processor CrucibleVM is ahead and behind on the same programs, by less on PMD and POI (38% and 12% without a profile, against 68% and 28%), where its parallel young collection uses the other seven processors. CrucibleVM 0.8.0, measured on 2026-12-14, Oracle GraalVM's binaries in the same session. Each binary's output was compared byte for byte with the JVM's, except POI's workbooks, whose sizes differ by the creation time they carry, and jsoup's cleaned pages, from which every native binary, Oracle's and CrucibleVM's alike, drops the <code>https:</code> links because the images were built without that protocol (<code>--enable-url-protocols=https</code> gives the JVM's output). SpotBugs could not be built by either builder.</p>
+			<p class="fine-print">Wall time of the whole process, the median of five rounds on eight processors of the machine below. On one processor CrucibleVM is ahead and behind on the same programs, by less on PMD and POI (54% and 23% without a profile, against 74% and 35%), where its parallel young collection uses the other seven processors. CrucibleVM 0.8.0 and Oracle GraalVM 25.6.5.1, measured on 2026-12-15 in one session; Oracle's 25.6 is 4% slower than its 25.0.4 here with a profile and 8% without, jsoup 1.75 times and Checkstyle 1.3 times, at the same level and collector, in 10% less memory. Each binary's output was compared byte for byte with the JVM's, except POI's workbooks, whose sizes differ by the creation time they carry, and jsoup's cleaned pages, from which every native binary, Oracle's and CrucibleVM's alike, drops the <code>https:</code> links because the images were built without that protocol (<code>--enable-url-protocols=https</code> gives the JVM's output). SpotBugs could not be built by either builder.</p>
 
-			<h3 class="sub-title">Renaissance <span>from sampled stacks, on 0.8.0</span></h3>
+			<h3 class="sub-title">Renaissance <span>from sampled stacks, 0.8.0 against Oracle GraalVM 25.6.5.1</span></h3>
 			<div class="table-wrap">
 				<table>
 					<thead>
@@ -510,29 +516,29 @@ mx native-image -O3 -cp app.jar -o app-recording \
 						</tr>
 					</thead>
 					<tbody>
-						<tr data-result="ahead"><td>scrabble<span class="row-note">Without a profile it peaks at 1.7 times Oracle's memory too, for 30% less time; <code>-XX:MaxNewSize=64m</code> gives Oracle's memory at 0.92 of its time</span></td><td class="num">330 MB against 182</td><td class="num result">45% faster</td></tr>
-						<tr data-result="ahead"><td>akka-uct</td><td class="num">791 MB against 860</td><td class="num result">30% faster</td></tr>
-						<tr data-result="ahead"><td>par-mnemonics</td><td class="num">299 MB against 367</td><td class="num result">30% faster</td></tr>
-						<tr data-result="ahead"><td>scala-doku</td><td class="num">84 MB against 132</td><td class="num result">25% faster</td></tr>
-						<tr data-result="ahead"><td>reactors</td><td class="num">756 MB against 1,157</td><td class="num result">25% faster</td></tr>
-						<tr data-result="ahead"><td>mnemonics</td><td class="num">306 MB against 349</td><td class="num result">19% faster</td></tr>
-						<tr data-result="ahead"><td>fj-kmeans</td><td class="num">320 MB against 642</td><td class="num result">18% faster</td></tr>
-						<tr data-result="ahead"><td>scala-kmeans</td><td class="num">about the same</td><td class="num result">16% faster</td></tr>
-						<tr data-result="ahead"><td>scala-stm-bench7</td><td class="num">about the same</td><td class="num result">14% faster</td></tr>
-						<tr data-result="ahead"><td>future-genetic</td><td class="num">about the same</td><td class="num result">11% faster</td></tr>
-						<tr data-result="ahead"><td>finagle-chirper</td><td class="num">313 MB against 368</td><td class="num result">8% faster</td></tr>
-						<tr data-result="ahead"><td>finagle-http</td><td class="num">106 MB against 132</td><td class="num result">4% faster</td></tr>
-						<tr data-result="ahead"><td>philosophers</td><td class="num">about the same</td><td class="num result">4% faster</td></tr>
-						<tr data-result="behind"><td>rx-scrabble<span class="row-note">One young collection inside each timed iteration, where Oracle's binary has none; a time ratio of 99 removes it, at a fifth more memory over the fourteen</span></td><td class="num">129 MB against 152</td><td class="num result">3% slower</td></tr>
+						<tr data-result="ahead"><td>reactors</td><td class="num">770 MB against 1,318</td><td class="num result">29% faster</td></tr>
+						<tr data-result="ahead"><td>fj-kmeans</td><td class="num">320 MB against 164</td><td class="num result">24% faster</td></tr>
+						<tr data-result="ahead"><td>scala-stm-bench7</td><td class="num">362 MB against 610</td><td class="num result">22% faster</td></tr>
+						<tr data-result="ahead"><td>scrabble</td><td class="num">340 MB against 771</td><td class="num result">19% faster</td></tr>
+						<tr data-result="ahead"><td>par-mnemonics</td><td class="num">293 MB against 183</td><td class="num result">17% faster</td></tr>
+						<tr data-result="ahead"><td>mnemonics</td><td class="num">296 MB against 147</td><td class="num result">16% faster</td></tr>
+						<tr data-result="ahead"><td>finagle-chirper</td><td class="num">312 MB against 112</td><td class="num result">15% faster</td></tr>
+						<tr data-result="ahead"><td>akka-uct</td><td class="num">797 MB against 2,434</td><td class="num result">6% faster</td></tr>
+						<tr data-result="ahead"><td>future-genetic</td><td class="num">about the same</td><td class="num result">3% faster</td></tr>
+						<tr data-result="level"><td>finagle-http</td><td class="num">105 MB against 83</td><td class="num result">level</td></tr>
+						<tr data-result="behind"><td>rx-scrabble<span class="row-note">One young collection inside each timed iteration, where Oracle's binary has none</span></td><td class="num">128 MB against 116</td><td class="num result">2.5% slower</td></tr>
+						<tr data-result="behind"><td>scala-kmeans<span class="row-note">Oracle's 25.6 is 22% faster here than its 25.0.4, in 35 MB against 85</span></td><td class="num">84 MB against 35</td><td class="num result">7% slower</td></tr>
+						<tr data-result="behind"><td>philosophers</td><td class="num">about the same</td><td class="num result">10% slower</td></tr>
+						<tr data-result="behind"><td>scala-doku<span class="row-note">Oracle's 25.6 runs it in two thirds of its 25.0.4's time; ours is unchanged</span></td><td class="num">about the same</td><td class="num result">11% slower</td></tr>
 					</tbody>
 				</table>
 			</div>
-			<p class="fine-print">Each benchmark's median of three rounds on 0.8.0, 2026-12-13, with each collector choosing its heap: CrucibleVM peaks lower on nine of the fourteen, about the same on four and higher on one; Oracle's fj-kmeans peaks anywhere from 0.6 to 1.7 GB from one run to the next. Without a profile, both at <code>-O3</code>, and with no benchmark given its own recording in the profile that comes with the builder, the fourteen come to 0.902 of Oracle's time on 0.8.0 and 0.899 and 0.883 in two sessions on 0.7.0, ahead on ten, in 0.73 of its peak memory; behind is rx-scrabble, by 3%. The finagle pair, 6 to 7% behind on 0.6.0, are ahead since the framework profile.</p>
+			<p class="fine-print">Each benchmark's median of three rounds, 2026-12-15, CrucibleVM 0.8.0 and Oracle GraalVM 25.6.5.1 in one session, with each collector choosing its heap: CrucibleVM peaks lower on four of the fourteen, about the same on three and higher on seven, 1.09 times Oracle's over all, where against Oracle's 25.0.4 it peaked lower on nine. Oracle's 25.6 is 9% faster than its 25.0.4 with a profile and peaks in 0.77 of its memory. Without a profile, both at <code>-O3</code>, and with no benchmark given its own recording in the profile that comes with the builder, the fourteen come to 0.886 of Oracle 25.6's time in 0.97 of its memory, ahead on nine; behind are philosophers by 6%, future-genetic and akka-uct by 4%. The finagle pair, 6 to 7% behind on 0.6.0, are ahead since the framework profile.</p>
 
 			<div class="caveats">
 				<div class="caveat">
 					<h3>Where it is behind</h3>
-					<p>With a profile, rx-scrabble is the one benchmark behind, by 3%. Both binaries allocate about 108 MB an iteration; Oracle's young generation holds it all, so it never collects inside a timed iteration, and CrucibleVM's holds 86 MB and collects once in each, half of the difference. A time ratio of 99 removes that collection and made rx-scrabble level with Oracle's binary in Oracle's memory in one session, but over the fourteen it buys 1% for a fifth more memory, with future-genetic at 3.7 times Oracle's, so the default stays. Without a profile the two finagle services were 6 to 7% behind until 0.7.0: their inliner spent its budget on error paths, and Netty's and Finagle's branches went either way equally often. Taking the branches that throw to be rare, and giving the frameworks' branches what other programs recorded, puts finagle-http 2% ahead of Oracle's default binary and finagle-chirper level with it. rx-scrabble is the one left behind without a profile, by 3 to 5%, spread over its stream and Rx code.</p>
+					<p>With a profile, four of the fourteen are behind Oracle GraalVM 25.6.5.1, where against its 25.0.4 only rx-scrabble was. scala-doku by 11%, philosophers by 10% and scala-kmeans by 7% are Oracle's gains, not our losses: its 25.6 runs scala-doku in two thirds and scala-kmeans in four fifths of its 25.0.4's time, while ours runs them as before; its new loop optimizations, aggressive partial unrolling, range-check elimination and loop rotation among them, are in the community edition too, and CrucibleVM moves onto 25.6 next. rx-scrabble is 2.5% behind as before: both binaries allocate about 108 MB an iteration; Oracle's young generation holds it all, so it never collects inside a timed iteration, and CrucibleVM's holds 86 MB and collects once in each, half of the difference. Without a profile philosophers is 6% behind and future-genetic and akka-uct 4%.</p>
 				</div>
 				<div class="caveat">
 					<h3>Without a profile</h3>
@@ -564,7 +570,7 @@ mx native-image -O3 -cp app.jar -o app-recording \
 						<tr><td>Memory</td><td>32 GB</td></tr>
 						<tr><td>System</td><td>Rocky Linux 10.2, kernel 6.12, x86-64; builds and runs inside a rootless Podman container of Rocky Linux 10</td></tr>
 						<tr><td>Limits</td><td>8 processors and 24 GB. The services: the service on four processors and the load generator (<code>oha</code>, 16 connections) on four others</td></tr>
-						<tr><td>Oracle's side</td><td>Oracle GraalVM 25.0.4 (<code>25.0.4+7-LTS-jvmci-b01</code>), <code>--pgo-instrument</code> then <code>--pgo</code>, which builds at <code>-O3</code>; without a profile, <code>-O3</code> asked for</td></tr>
+						<tr><td>Oracle's side</td><td>Oracle GraalVM 25.6.5.1 (<code>25.0.5.1+4-LTS-jvmci-25.6-b29</code>), the newest release, 2026-11-24; 25.0.4 for the services and samples table; <code>--pgo-instrument</code> then <code>--pgo</code>, which builds at <code>-O3</code>; without a profile, <code>-O3</code> asked for</td></tr>
 						<tr><td>CrucibleVM's side</td><td>0.5.0's tree on GraalVM Community Edition 25.4.4.1.1 with labs JDK 25, no level given (which is <code>-O3</code>), defaults</td></tr>
 						<tr><td>Collector and heap</td><td>The serial collector in both, each choosing its own heap unless a row says otherwise; CrucibleVM's young generation collected on several threads, its default</td></tr>
 						<tr><td>Method</td><td>Renaissance 0.16.1, each benchmark as a standalone image: the median iteration after the first third of 10 to 20, three or four rounds with the binaries taken in turn, the median of the rounds, and the median of three sessions. Samples: wall time, median of eleven runs in turn. Services: requests a second over 30 s after 20 s of warm-up, median of three rounds</td></tr>
