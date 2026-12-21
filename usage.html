@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Using CrucibleVM — three builds, one of them shipped</title>
+	<meta name="description" content="How to build a native image with CrucibleVM's profile-guided optimization: one script, or the three steps by hand; the download and building from source.">
+	<link rel="canonical" href="https://cruciblevm.org/usage.html">
+	<meta property="og:type" content="website">
+	<meta property="og:site_name" content="CrucibleVM">
+	<meta property="og:title" content="Using CrucibleVM — three builds, one of them shipped">
+	<meta property="og:description" content="How to build a native image with CrucibleVM's profile-guided optimization: one script, or the three steps by hand; the download and building from source.">
+	<meta property="og:url" content="https://cruciblevm.org/usage.html">
+	<meta property="og:image" content="https://cruciblevm.org/assets/og-banner.png">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta property="og:image:alt" content="CrucibleVM — open-source profile-guided optimization for native-image.">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="Using CrucibleVM — three builds, one of them shipped">
+	<meta name="twitter:description" content="How to build a native image with CrucibleVM's profile-guided optimization: one script, or the three steps by hand; the download and building from source.">
+	<meta name="twitter:image" content="https://cruciblevm.org/assets/og-banner.png">
+	<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+	<meta name="theme-color" content="#0f131c" media="(prefers-color-scheme: dark)">
+	<link rel="icon" type="image/svg+xml" href="assets/branding/logo-mark.svg">
+	<link rel="icon" href="favicon.ico" sizes="32x32">
+	<link rel="icon" type="image/png" href="assets/favicon-16x16.png" sizes="16x16">
+	<link rel="icon" type="image/png" href="assets/favicon-32x32.png" sizes="32x32">
+	<link rel="icon" type="image/png" href="assets/android-chrome-192x192.png" sizes="192x192">
+	<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+	<link rel="mask-icon" href="assets/branding/logo-mark-mono.svg" color="#44557a">
+	<link rel="manifest" href="site.webmanifest">
+	<link rel="stylesheet" href="assets/css/main.css">
+	<script>
+		(function () {
+			try {
+				var s = localStorage.getItem("cruciblevm-color-scheme");
+				if (s === "light" || s === "dark") document.documentElement.dataset.theme = s;
+			} catch (e) {}
+		})();
+	</script>
+	<script src="assets/js/theme.js" defer></script>
+</head>
+<body>
+	<button class="theme-toggle" id="theme-toggle" type="button" hidden>
+		<svg class="icon-system" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M 12 3 a 9 9 0 0 1 0 18 Z" fill="currentColor" stroke="none"/></svg>
+		<svg class="icon-light" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+		<svg class="icon-dark" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+	</button>
+	<nav class="site-nav" aria-label="Site">
+		<a class="site-nav-home" href="./"><img src="assets/branding/logo-mark.svg" alt="" width="28" height="28">CrucibleVM</a>
+		<ul>
+			<li><a href="./">Home</a></li>
+			<li><a href="usage.html" aria-current="page">Using it</a></li>
+			<li><a href="features.html">What it does</a></li>
+			<li><a href="benchmarks.html">Measurements</a></li>
+			<li><a href="involved.html">Get involved</a></li>
+			<li><a href="https://github.com/SiteNetSoft/crucible">GitHub</a></li>
+		</ul>
+	</nav>
+	<header class="page-header">
+		<h1 class="page-title">Using it</h1>
+		<p class="page-lede">Build your program once so that it records how it runs, run it on a workload that looks like production, and build it again with what it recorded. The second build knows which branches go which way, which methods the time is spent in, and where calls actually land, and compiles accordingly.</p>
+	</header>
+	<main>
+		<section class="section" aria-labelledby="usage-title">
+			<h2 class="section-title" id="usage-title">Three builds, one of them shipped</h2>
+			<p class="section-note">One script does it all; the steps it takes are below, for doing them by hand. Every option is a <code>-H:</code> option behind <code>-H:+UnlockExperimentalVMOptions</code>.</p>
+			<div class="quick-start">
+				<h3>In one command</h3>
+				<pre><code><span class="c"># from the release archive; in a source tree, crucible/pgo.sh</span>
+tar xzf cruciblevm-0.9.0-linux-x86_64.tar.gz
+cruciblevm/crucible/pgo.sh --name app --run '$APP &lt;your workload arguments&gt;' -- -cp app.jar com.example.Main</code></pre>
+				<p>It builds an image that records, runs your workload on it, builds an image that samples call stacks, runs the workload again, and builds <code>./app</code>, the image to ship. In <code>--run</code>, <code>$APP</code> is the image to run; the workload has to let it exit normally, so stop a service with SIGTERM (build it with <code>--install-exit-handlers</code>). <code>--no-samples</code> stops after the counted profile. The stacks go into the profile however few they are: since 0.8.0 the script no longer waits for 500 samples, which had left most short programs on the counts alone and cost them 1 to 3%. For Spring PetClinic the whole command takes about a quarter of an hour.</p>
+			</div>
+			<ol class="steps">
+				<li class="step">
+					<div>
+						<h3>Build an image that records</h3>
+						<pre><code><span class="c">source crucible/env.sh &amp;&amp; cd substratevm</span>
+mx native-image -O3 -cp app.jar -o app-recording \
+    -H:+UnlockExperimentalVMOptions -H:+CrucibleInstrument com.example.Main</code></pre>
+					</div>
+				</li>
+				<li class="step">
+					<div>
+						<h3>Run it on a representative workload</h3>
+						<p>It writes <code>crucible-profile.json</code> when it exits. The recording image runs about twice as slow as normal.</p>
+						<pre><code>./app-recording &lt;the usual arguments&gt;</code></pre>
+					</div>
+				</li>
+				<li class="step">
+					<div>
+						<h3>Build the image you ship</h3>
+						<pre><code>mx native-image -O3 -cp app.jar -o app \
+    -H:+UnlockExperimentalVMOptions -H:CrucibleProfile=crucible-profile.json com.example.Main</code></pre>
+					</div>
+				</li>
+			</ol>
+			<div class="after">
+				<p>The second build says what it made of the profile, and warns when the profile does not fit the program. Profiles from several runs merge with <code>merge-profiles.py</code>; sampled call stacks from JFR can be added with <code>jfr-to-samples.py</code>; and a profile recorded by Oracle GraalVM (<code>.iprof</code>) converts with <code>iprof-to-crucible.py</code>.</p>
+			</div>
+		</section>
+
+		<section class="section" aria-labelledby="build-title">
+			<h2 class="section-title" id="build-title">Download it, or build it from source</h2>
+			<p class="section-note"><a href="https://github.com/SiteNetSoft/crucible/releases/download/v0.9.0/cruciblevm-0.9.0-linux-x86_64.tar.gz">CrucibleVM 0.9.0 for Linux x86-64</a> is a tar.gz that needs neither <code>mx</code> nor the source tree: unpack it and use <code>cruciblevm/bin/native-image</code> and <code>cruciblevm/crucible/pgo.sh</code>. It was built on Rocky Linux 10; 0.1.0 was checked on Ubuntu 24.04 with only <code>gcc libc6-dev zlib1g-dev python3</code> installed, 0.2.0 added the parallel young collector and two run-time options for the serial collector's memory, 0.3.0 collects the old generation once it holds twice what the last complete collection kept, which brings Spring PetClinic under load from 311 MB to 240 to 280, 0.4.0 collects the young generation on several threads by default, and 0.6.0 builds at <code>-O3</code> unless asked otherwise, resolves up to eight receiver types at a call without a profile, lets the young generation grow to 256 MB, and grows the old generation for data that stays alive instead of collecting it again, 0.7.0 gives the branches of common frameworks, and the branches that throw, their probabilities without a profile, 0.8.0 counts a method cold at 30 calls instead of 100 and formats numbers straight into the builder's <code>String.format</code> code, and 0.9.0 moves onto GraalVM Community Edition 25.6.5.1. To build it yourself you need <code>mx</code> and a labs JDK 25; <code>crucible/env.sh</code> sets both up, and the first build takes 20 to 60 minutes.</p>
+			<pre><code>git clone https://github.com/SiteNetSoft/crucible.git &amp;&amp; cd crucible
+source crucible/env.sh
+cd substratevm &amp;&amp; mx build
+mx crucible-e2e      <span class="c"># records, rebuilds and checks that the profile was applied</span></code></pre>
+		</section>
+	</main>
+	<footer class="site-footer">
+		<p>CrucibleVM is a fork of GraalVM Community Edition, distributed under GPL v2 with the Classpath Exception, the same terms as upstream.</p>
+		<p>It is not affiliated with or endorsed by Oracle. GraalVM is a trademark of Oracle and/or its affiliates.</p>
+		<p><a href="https://github.com/SiteNetSoft/crucible">GitHub</a> · <a href="involved.html">Get involved</a> · a <a href="https://sitenetsoft.org/">SiteNetSoft</a> project</p>
+	</footer>
+</body>
+</html>
