@@ -135,10 +135,78 @@ pre .c { color: var(--color-muted); }
   padding-inline: var(--space-4);
 }
 
+/* ---------- site navigation ---------- */
+.site-nav {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: var(--space-3) var(--space-4);
+  padding-right: calc(var(--space-4) + 2.75rem); /* room for the theme toggle */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  font-size: 0.9375rem;
+}
+
+.site-nav-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.site-nav-home img { display: block; }
+
+.site-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+
+.site-nav ul a {
+  color: var(--color-muted);
+  text-decoration: none;
+  padding: 0.2rem 0;
+  border-bottom: 2px solid transparent;
+}
+
+.site-nav ul a:hover { color: var(--color-text); }
+
+.site-nav ul a[aria-current="page"] {
+  color: var(--color-text);
+  border-bottom-color: var(--molten-mid);
+}
+
+/* ---------- inner page header ---------- */
+.page-header {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: var(--space-5) var(--space-4) 0;
+}
+
+.page-title {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.page-lede {
+  max-width: var(--measure);
+  margin: var(--space-3) 0 0;
+  color: var(--color-muted);
+}
+
 /* ---------- hero ---------- */
 .hero {
   text-align: center;
-  padding-block: var(--space-6) var(--space-5);
+  padding-block: var(--space-5) var(--space-5);
 }
 
 .hero-logo {
@@ -572,6 +640,11 @@ tr.group th span {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: var(--space-3);
   margin: 0 0 var(--space-3);
+}
+
+/* the landing page's four headline figures sit in one row where there is room */
+.stats--four {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
 }
 
 .stats > div {

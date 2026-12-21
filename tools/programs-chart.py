@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Draws the real-programs chart from tools/programs.json into index.html.
+"""Draws the real-programs chart from tools/programs.json into index.html and benchmarks.html.
 
 Writes an inline SVG between the markers <!-- programs-chart:start --> and <!-- programs-chart:end -->, so that the page's
-light and dark tokens colour it and each row carries a hover title, followed by the table of the same numbers. Each bar is
+light and dark tokens colour it and each row carries a hover title, followed on benchmarks.html by the table of the same numbers. Each bar is
 how much faster CrucibleVM's binary ran than Oracle GraalVM's for the same program, without a profile and with one; a bar
 to the left of the axis is a program where CrucibleVM was slower.
 
@@ -17,7 +17,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = json.loads((ROOT / "tools" / "programs.json").read_text())
-PAGE = ROOT / "index.html"
+# The landing page gets the chart; the measurements page gets the chart and the table of every time.
+PAGES = ((ROOT / "index.html", False), (ROOT / "benchmarks.html", True))
 
 LABEL_W = 178
 PANEL_W = 262
@@ -46,14 +47,15 @@ def signed(v):
     return ("+" if r > 0 else "−") + str(abs(r)) + "%"
 
 
-def svg(programs):
+def svg(programs, with_table):
     rows = sorted(programs, key=lambda p: (gain(p, 1), gain(p, 0)), reverse=True)
     height = TOP + ROW * len(rows) + 34
     width = LABEL_W + 2 * PANEL_W + GAP + 8
+    where = "The table below gives every time." if with_table else "The measurements page gives every time."
     out = [f'<svg class="programs-chart" viewBox="0 0 {width} {height}" role="img" aria-labelledby="programs-chart-title programs-chart-desc">',
            '<title id="programs-chart-title">How much faster CrucibleVM ran than Oracle GraalVM on 21 programs</title>',
            '<desc id="programs-chart-desc">Per cent faster for each program, without a profile on the left and with one on the right; '
-           'bars to the left of the axis are programs where CrucibleVM was slower. The table below gives every time.</desc>']
+           f'bars to the left of the axis are programs where CrucibleVM was slower. {where}</desc>']
     for panel, head in enumerate(("Without a profile", "With a profile")):
         x0 = LABEL_W + panel * (PANEL_W + GAP)
         out.append(f'<text class="pc-head" x="{x0}" y="16">{head}</text>')
@@ -119,13 +121,16 @@ def summary(programs):
 
 def main():
     programs = DATA["programs"]
-    block = "\n".join(["<!-- programs-chart:start -->", '<figure class="programs-figure">', svg(programs), "</figure>", table(programs),
-                       "<!-- programs-chart:end -->"])
-    page = PAGE.read_text()
     pattern = re.compile(r"<!-- programs-chart:start -->.*?<!-- programs-chart:end -->", re.S)
-    if not pattern.search(page):
-        sys.exit("index.html has no programs-chart markers")
-    PAGE.write_text(pattern.sub(lambda _: block, page))
+    for path, with_table in PAGES:
+        parts = ["<!-- programs-chart:start -->", '<figure class="programs-figure">', svg(programs, with_table), "</figure>"]
+        if with_table:
+            parts.append(table(programs))
+        parts.append("<!-- programs-chart:end -->")
+        page = path.read_text()
+        if not pattern.search(page):
+            sys.exit(f"{path.name} has no programs-chart markers")
+        path.write_text(pattern.sub(lambda _: "\n".join(parts), page))
     for label, (geo, ahead, behind) in zip(("without a profile", "with a profile"), summary(programs)):
         print(f"{label}: {geo:.3f}x Oracle's speed, ahead on {ahead}, behind on {behind} of {len(programs)}")
 

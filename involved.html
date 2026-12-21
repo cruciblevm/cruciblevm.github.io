@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Get involved with CrucibleVM</title>
+	<meta name="description" content="Try CrucibleVM on your program and say what happened: report wrong output, share a result, ask a question or send a change.">
+	<link rel="canonical" href="https://cruciblevm.org/involved.html">
+	<meta property="og:type" content="website">
+	<meta property="og:site_name" content="CrucibleVM">
+	<meta property="og:title" content="Get involved with CrucibleVM">
+	<meta property="og:description" content="Try CrucibleVM on your program and say what happened: report wrong output, share a result, ask a question or send a change.">
+	<meta property="og:url" content="https://cruciblevm.org/involved.html">
+	<meta property="og:image" content="https://cruciblevm.org/assets/og-banner.png">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta property="og:image:alt" content="CrucibleVM — open-source profile-guided optimization for native-image.">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="Get involved with CrucibleVM">
+	<meta name="twitter:description" content="Try CrucibleVM on your program and say what happened: report wrong output, share a result, ask a question or send a change.">
+	<meta name="twitter:image" content="https://cruciblevm.org/assets/og-banner.png">
+	<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+	<meta name="theme-color" content="#0f131c" media="(prefers-color-scheme: dark)">
+	<link rel="icon" type="image/svg+xml" href="assets/branding/logo-mark.svg">
+	<link rel="icon" href="favicon.ico" sizes="32x32">
+	<link rel="icon" type="image/png" href="assets/favicon-16x16.png" sizes="16x16">
+	<link rel="icon" type="image/png" href="assets/favicon-32x32.png" sizes="32x32">
+	<link rel="icon" type="image/png" href="assets/android-chrome-192x192.png" sizes="192x192">
+	<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+	<link rel="mask-icon" href="assets/branding/logo-mark-mono.svg" color="#44557a">
+	<link rel="manifest" href="site.webmanifest">
+	<link rel="stylesheet" href="assets/css/main.css">
+	<script>
+		(function () {
+			try {
+				var s = localStorage.getItem("cruciblevm-color-scheme");
+				if (s === "light" || s === "dark") document.documentElement.dataset.theme = s;
+			} catch (e) {}
+		})();
+	</script>
+	<script src="assets/js/theme.js" defer></script>
+</head>
+<body>
+	<button class="theme-toggle" id="theme-toggle" type="button" hidden>
+		<svg class="icon-system" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M 12 3 a 9 9 0 0 1 0 18 Z" fill="currentColor" stroke="none"/></svg>
+		<svg class="icon-light" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+		<svg class="icon-dark" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+	</button>
+	<nav class="site-nav" aria-label="Site">
+		<a class="site-nav-home" href="./"><img src="assets/branding/logo-mark.svg" alt="" width="28" height="28">CrucibleVM</a>
+		<ul>
+			<li><a href="./">Home</a></li>
+			<li><a href="usage.html">Using it</a></li>
+			<li><a href="features.html">What it does</a></li>
+			<li><a href="benchmarks.html">Measurements</a></li>
+			<li><a href="involved.html" aria-current="page">Get involved</a></li>
+			<li><a href="https://github.com/SiteNetSoft/crucible">GitHub</a></li>
+		</ul>
+	</nav>
+	<header class="page-header">
+		<h1 class="page-title">Get involved</h1>
+		<p class="page-lede">CrucibleVM has been measured on a handful of programs. What it needs most is more of them.</p>
+	</header>
+	<main>
+		<section class="section" aria-labelledby="involved-title">
+			<h2 class="section-title" id="involved-title">Get involved</h2>
+			<p class="section-note">CrucibleVM has been measured on a handful of benchmarks. What it needs most is more programs: try it on yours, with <code>crucible/pgo.sh</code>, and say what happened. A wrong answer, a crash, a slower binary and a faster one are all worth reporting.</p>
+			<ul class="card-grid card-grid--pairs">
+				<li class="card">
+					<h3 class="card-name">Report wrong output</h3>
+					<p class="card-desc">The program behaves differently built with a profile than without. This is the report that matters most; the guide says how to narrow it down, and a small program that shows it is worth more than any description.</p>
+					<p class="card-link"><a href="https://github.com/SiteNetSoft/crucible/issues/new?template=1_wrong_output.yml">Open a report</a></p>
+				</li>
+				<li class="card">
+					<h3 class="card-name">Share a result</h3>
+					<p class="card-desc">Faster or slower than without a profile, or than Oracle GraalVM's binary. Slower is as welcome as faster: the results above include where CrucibleVM loses, and yours should too.</p>
+					<p class="card-link"><a href="https://github.com/SiteNetSoft/crucible/issues/new?template=2_performance.yml">Report a result</a> · <a href="https://github.com/SiteNetSoft/crucible/discussions/categories/show-and-tell">Show and tell</a></p>
+				</li>
+				<li class="card">
+					<h3 class="card-name">Ask a question</h3>
+					<p class="card-desc">How to record a service, why a build applied little of its profile, or whether something is a problem at all.</p>
+					<p class="card-link"><a href="https://github.com/SiteNetSoft/crucible/discussions/categories/q-a">Discussions</a></p>
+				</li>
+				<li class="card">
+					<h3 class="card-name">Send a change</h3>
+					<p class="card-desc">Code, a benchmark or documentation. A change to what the compiler does comes with what it was measured to do, slower included. Commits are signed off under the Developer Certificate of Origin, <code>git commit -s</code>; there is no agreement to sign.</p>
+					<p class="card-link"><a href="https://github.com/SiteNetSoft/crucible/blob/crucible/main/CONTRIBUTING.md">Contribution guide</a></p>
+				</li>
+			</ul>
+			<p class="fine-print">Found a security vulnerability? Do not open a public issue; <a href="https://github.com/SiteNetSoft/crucible/security/advisories/new">report it privately</a>, as <a href="https://github.com/SiteNetSoft/crucible/blob/crucible/main/SECURITY.md">SECURITY.md</a> says.</p>
+		</section>
+	</main>
+	<footer class="site-footer">
+		<p>CrucibleVM is a fork of GraalVM Community Edition, distributed under GPL v2 with the Classpath Exception, the same terms as upstream.</p>
+		<p>It is not affiliated with or endorsed by Oracle. GraalVM is a trademark of Oracle and/or its affiliates.</p>
+		<p><a href="https://github.com/SiteNetSoft/crucible">GitHub</a> · <a href="involved.html">Get involved</a> · a <a href="https://sitenetsoft.org/">SiteNetSoft</a> project</p>
+	</footer>
+</body>
+</html>

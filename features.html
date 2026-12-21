@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>What CrucibleVM does</title>
+	<meta name="description" content="What CrucibleVM's compiler and collector do with a profile, and without one: branch probabilities, receiver types, loop range splitting, code layout, the collector, and more.">
+	<link rel="canonical" href="https://cruciblevm.org/features.html">
+	<meta property="og:type" content="website">
+	<meta property="og:site_name" content="CrucibleVM">
+	<meta property="og:title" content="What CrucibleVM does">
+	<meta property="og:description" content="What CrucibleVM's compiler and collector do with a profile, and without one: branch probabilities, receiver types, loop range splitting, code layout, the collector, and more.">
+	<meta property="og:url" content="https://cruciblevm.org/features.html">
+	<meta property="og:image" content="https://cruciblevm.org/assets/og-banner.png">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<meta property="og:image:alt" content="CrucibleVM — open-source profile-guided optimization for native-image.">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="What CrucibleVM does">
+	<meta name="twitter:description" content="What CrucibleVM's compiler and collector do with a profile, and without one: branch probabilities, receiver types, loop range splitting, code layout, the collector, and more.">
+	<meta name="twitter:image" content="https://cruciblevm.org/assets/og-banner.png">
+	<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+	<meta name="theme-color" content="#0f131c" media="(prefers-color-scheme: dark)">
+	<link rel="icon" type="image/svg+xml" href="assets/branding/logo-mark.svg">
+	<link rel="icon" href="favicon.ico" sizes="32x32">
+	<link rel="icon" type="image/png" href="assets/favicon-16x16.png" sizes="16x16">
+	<link rel="icon" type="image/png" href="assets/favicon-32x32.png" sizes="32x32">
+	<link rel="icon" type="image/png" href="assets/android-chrome-192x192.png" sizes="192x192">
+	<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+	<link rel="mask-icon" href="assets/branding/logo-mark-mono.svg" color="#44557a">
+	<link rel="manifest" href="site.webmanifest">
+	<link rel="stylesheet" href="assets/css/main.css">
+	<script>
+		(function () {
+			try {
+				var s = localStorage.getItem("cruciblevm-color-scheme");
+				if (s === "light" || s === "dark") document.documentElement.dataset.theme = s;
+			} catch (e) {}
+		})();
+	</script>
+	<script src="assets/js/theme.js" defer></script>
+</head>
+<body>
+	<button class="theme-toggle" id="theme-toggle" type="button" hidden>
+		<svg class="icon-system" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M 12 3 a 9 9 0 0 1 0 18 Z" fill="currentColor" stroke="none"/></svg>
+		<svg class="icon-light" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+		<svg class="icon-dark" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+	</button>
+	<nav class="site-nav" aria-label="Site">
+		<a class="site-nav-home" href="./"><img src="assets/branding/logo-mark.svg" alt="" width="28" height="28">CrucibleVM</a>
+		<ul>
+			<li><a href="./">Home</a></li>
+			<li><a href="usage.html">Using it</a></li>
+			<li><a href="features.html" aria-current="page">What it does</a></li>
+			<li><a href="benchmarks.html">Measurements</a></li>
+			<li><a href="involved.html">Get involved</a></li>
+			<li><a href="https://github.com/SiteNetSoft/crucible">GitHub</a></li>
+		</ul>
+	</nav>
+	<header class="page-header">
+		<h1 class="page-title">What it does</h1>
+		<p class="page-lede">What the compiler and the collector make of the profile, and what a build without one gets. Each item names the release that brought it.</p>
+	</header>
+	<main>
+		<section class="section" aria-labelledby="features-title">
+			<h2 class="section-title" id="features-title">What it does</h2>
+			<p class="section-note">The profile work reaches the compiler through extension points upstream already has, with a few lines changed upstream where one was missing, so rebasing onto a new GraalVM stays simple. The collector and <code>System.arraycopy</code> changes are changes to upstream's own files.</p>
+			<ul class="card-grid">
+				<li class="card">
+					<h3 class="card-name">The class library's profile</h3>
+					<p class="card-desc">A build without a profile gives the branches of the library, and since 0.7.0 of Netty, Vert.x, Quarkus, Jackson and JBoss, the probabilities other programs recorded for them, from a profile that comes with the builder.</p>
+				</li>
+				<li class="card">
+					<h3 class="card-name">Branches that throw</h3>
+					<p class="card-desc">Without a profile, the side of a branch that leads to a <code>throw</code> is taken to be rare, since 0.7.0, so the inliner spends its budget on the usual path.</p>
+				</li>
+				<li class="card">
+					<h3 class="card-name">Branch probabilities</h3>
+					<p class="card-desc">Counted in every place a method is inlined, and applied before inlining, so layout, inlining and the loop optimizations all see them.</p>
+				</li>
+				<li class="card">
+					<h3 class="card-name">Receiver types</h3>
+					<p class="card-desc">Counted at every virtual call in every calling context. The inliner tests for the common receivers first and inlines their methods.</p>
+				</li>
+				<li class="card">
+					<h3 class="card-name">Loop range splitting</h3>
+					<p class="card-desc">A hot loop whose checks always go one way runs its middle part without them — which also lets the vectorizer take it.</p>
+				</li>
+				<li class="card">
+					<h3 class="card-name">Cold code for size</h3>
+					<p class="card-desc">Methods the run never reached, or entered up to 30 times for next to none of the work, don't inline and are compiled as <code>-Os</code> would: images 7 to 12% smaller at the same speed. The limit was 100 until 0.8.0, which cost a program of many short processes what each process does once.</p>
+				</li>
+				<li class="card">
+					<h3 class="card-name">Code layout</h3>
+					<p class="card-desc">With a profile the code section is ordered by how often each method ran. Without one, since 0.8.0, it follows the order three services first ran their methods: a service's startup touches the front of the code section instead of all of it, and Quarkus is resident in 64 MB after its first request instead of 84, Spring Boot in 158 instead of 192.</p>
+				</li>
+				<li class="card">
+					<h3 class="card-name">Hot methods at <code>-O3</code></h3>
+					<p class="card-desc">Below <code>-O3</code>, hot methods still get its inliner, unrolling and vectorization — <code>-O3</code> speed in an <code>-O2</code>-sized image on the samples.</p>
+				</li>
+				<li class="card">
+					<h3 class="card-name">The collector, too</h3>
+					<p class="card-desc">GC branches are profiled like the program's, and the serial collector promotes and copies the way a profiled program wants.</p>
+				</li>
+				<li class="card">
+					<h3 class="card-name">Young collection on several threads</h3>
+					<p class="card-desc">The serial collector scans its young generation on up to nine threads, by default since 0.4.0. Programs that collect on several threads of their own gain most.</p>
+				</li>
+				<li class="card">
+					<h3 class="card-name">A young generation sized for speed</h3>
+					<p class="card-desc">The collector aims to spend a twentieth of the time collecting and lets the young generation grow to 256 MB, since 0.5.0: 2.6% faster over Renaissance for 2% more memory in all.</p>
+				</li>
+				<li class="card">
+					<h3 class="card-name"><code>-O3</code> unless you ask</h3>
+					<p class="card-desc">Since 0.5.0 a build with no level is an <code>-O3</code> build, with a profile or without, and calls with up to eight receiver types are resolved without one. <code>-O2</code> gives an image 8% smaller.</p>
+				</li>
+				<li class="card">
+					<h3 class="card-name">Smaller objects</h3>
+					<p class="card-desc">The recording lists the types the run locked; the others it used drop their eight-byte monitor slot. They still lock correctly, only slowly, so record a workload that locks what production locks.</p>
+				</li>
+				<li class="card">
+					<h3 class="card-name">Faster <code>System.arraycopy</code></h3>
+					<p class="card-desc">Copies go to <code>memmove</code> with one card mark per copy, instead of a scalar loop with a barrier per element.</p>
+				</li>
+				<li class="card">
+					<h3 class="card-name"><code>java.util.zip</code> without JNI</h3>
+					<p class="card-desc">Since 0.8.0 <code>Inflater</code>, <code>Deflater</code>, <code>CRC32</code> and <code>Adler32</code> call the zlib linked into every image on the arrays' memory, with no isolate transition and nothing pinned per call. Apache Tika, which reads its encoding tables a byte at a time, runs its workload in 16 s instead of 41, 2.8 times faster than Oracle's binary.</p>
+				</li>
+				<li class="card">
+					<h3 class="card-name">Promoted garbage is collected</h3>
+					<p class="card-desc">The collector grows the old generation rather than collect it again soon after a complete collection; a short program promoted its garbage in that quiet period and kept it. Since 0.8.0, 64 MB of it brings a complete collection anyway: Apache POI peaks at 298 MB instead of 418 in the same time, akka-uct at 848 instead of 1,023.</p>
+				</li>
+				<li class="card">
+					<h3 class="card-name">Faster <code>String.format</code></h3>
+					<p class="card-desc">A call with a constant format string is compiled to straight-line code, as upstream does, and since 0.8.0 that code writes the digits itself instead of allocating a formatter per conversion: <code>%d</code> in 49 ns against Oracle's 64, and the JVM's output on 408 format cases.</p>
+				</li>
+			</ul>
+		</section>
+	</main>
+	<footer class="site-footer">
+		<p>CrucibleVM is a fork of GraalVM Community Edition, distributed under GPL v2 with the Classpath Exception, the same terms as upstream.</p>
+		<p>It is not affiliated with or endorsed by Oracle. GraalVM is a trademark of Oracle and/or its affiliates.</p>
+		<p><a href="https://github.com/SiteNetSoft/crucible">GitHub</a> · <a href="involved.html">Get involved</a> · a <a href="https://sitenetsoft.org/">SiteNetSoft</a> project</p>
+	</footer>
+</body>
+</html>
